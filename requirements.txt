@@ -1,0 +1,6 @@
+-r vjepa2/requirements.txt
+numpy
+scipy
+scikit-learn
+matplotlib
+pillow

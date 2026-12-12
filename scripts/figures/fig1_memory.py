@@ -2,9 +2,10 @@
 
     .venv/bin/python scripts/figures/fig1_memory.py   # -> out/figures/fig1_memory.{png,pdf}
 
-a: wall-aligned average map of d.g (ball-specific direction), one shared colour scale = share of the ball's own
-   signal along g while visible (memory_maps_ref40g.npz, memory_maps_w.py --ref). The norm |d| is not used: edits
-   without a ball leave a large |d| too (null control, app:null).
+a: wall-aligned average map of d.g (ball-specific direction), each scene relative to its own background tokens
+   (scale 0 to VMAX). The norm |d| is not used: edits without a ball leave a large |d| too (null control, app:null).
+   The ball's own signal along g (memory_maps_ref40g.npz) is not used as a scale: the visible ball projects weakly
+   onto g, so ratios exceed 1 and depend on resolution (1.6 at 384 px, 2.8 at 256 px for V-JEPA 2.1).
 b: across the wall, memory along w (solid) and g (dashed) / own background, 95% bootstrap band over scenes.
 All past-only encoder, final layer; see fig_wall_aligned.py for definitions.
 """
@@ -32,7 +33,6 @@ def tidy(ax):
 
 
 VMAX = 1.5
-REL = not (OUT / "memory_maps_ref40g.npz").exists()
 
 
 def main():
@@ -58,17 +58,7 @@ def main():
         slots = [top[0], top[1], gs[1]]
     for j, m in enumerate(COL):
         ax = fig.add_subplot(slots[j])
-        rp = OUT / "memory_maps_ref40g.npz"
-        if rp.exists():  # each scene's d.g / that scene's ball signal along g while visible
-            R = np.load(rp)
-            ref = dict(zip(R[f"{m}|ids"].tolist(), R[f"{m}|ref_g"]))
-            M = z[f"{m}|g"]
-            ab = [dict(s_, rel=M[i] / ref[int(sid)]) for i, (s_, sid) in enumerate(zip(sc[m], z[f"{m}|ids"]))]
-            A = binned2d(ab)
-            print(m, "background share along g:", round(float(np.mean([a["rel"][~a["wall"]].mean() for a in ab])), 3))
-        else:  # until the reference run lands: d.g relative to each scene's background
-            print("no", rp.name, "- map shown relative to background")
-            A = binned2d(sc[m]) / VMAX
+        A = binned2d(sc[m]) / VMAX  # d.g relative to each scene's background
         u0 = UB[1] if np.isnan(A[:, 0]).all() else UB[0]
         A = A[:, 1:] if u0 == UB[1] else A
         im = ax.imshow(A, cmap=CMAP, vmin=0, vmax=1, aspect="auto", extent=[u0, UB[-1], VB[-1], VB[0]])
@@ -84,10 +74,9 @@ def main():
     fig.canvas.draw()
     p0, p1 = fig.axes[0].get_position(), fig.axes[1].get_position()
     cax = fig.add_axes([p0.x0, p0.y0 - (0.045 if lay == "two" else 0.08), p1.x1 - p0.x0, 0.022 if lay == "two" else 0.035])
-    cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[0, 0.5, 1] if REL is False else [0, 1 / VMAX, 1])
-    cb.ax.set_xticklabels(["0%", "50%", "100%"] if REL is False else ["0", "1 (background)", f"{VMAX:g}"], fontsize=7)
-    cb.set_label("memory along $g$ (share of the ball's own signal)" if REL is False else "memory along $g$ ÷ background",
-                 fontsize=7, color=TEXT2)
+    cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[0, 1 / VMAX, 1])
+    cb.ax.set_xticklabels(["0", "1 (background)", f"{VMAX:g}"], fontsize=7)
+    cb.set_label("memory along $g$ ÷ background", fontsize=7, color=TEXT2)
     cb.outline.set_visible(False)
 
     ax = fig.add_subplot(slots[2])

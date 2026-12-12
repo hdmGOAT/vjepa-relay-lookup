@@ -34,18 +34,14 @@ def strips():
     z = np.load(OUT / "memory_maps_w40.npz")
     import fig_wall_aligned as FW
     FW.KEY = "g"
-    rp = OUT / "memory_maps_ref40g.npz"  # ball's own signal along g (memory_maps_w.py --ref)
-    R = np.load(rp) if rp.exists() else None  # else: d.g relative to background, / 1.5 (as Fig. 1a)
     rows = {int(json.loads(l)["id"]): json.loads(l) for l in open(REPO / "out/occlusion_v1/index.jsonl")}
     out = {}
     for m in COL:
         sc = per_scene(z, m, rows)
-        ref = dict(zip(R[f"{m}|ids"].tolist(), R[f"{m}|ref_g"])) if R is not None else None
-        M = z[f"{m}|g"]  # along g, as Fig. 1a (the norm also carries generic residue)
         A = []
         for i, (s, sid) in enumerate(zip(sc, z[f"{m}|ids"])):
             a, b = s["rows"]
-            row = (M[i] / ref[int(sid)])[a:b].mean(0) if ref is not None else s["rel"][a:b].mean(0) / 1.5
+            row = s["rel"][a:b].mean(0) / 1.5  # d.g relative to background, / 1.5 (as Fig. 1a)
             u = s["U"][0]
             A.append([row[(u >= lo) & (u < hi)].mean() if ((u >= lo) & (u < hi)).any() else np.nan
                       for lo, hi in zip(EDGES[:-1], EDGES[1:])])

@@ -89,7 +89,7 @@ KOS = (("cur_ball@all", "ball"), ("cur_wall@all", "occluder"), ("cur_far@all", "
 
 def mechanisms():
     """Section 4 figure: a routes (knockouts, far bars, wall ticks), b cumulative write over relative depth,
-    c held-out head ablation (far readout). Recalibrated g (circuit_sym_gcal.json) for a and b; head_ablation.json for c."""
+    c held-out head ablation (far readout). Recalibrated g (circuit_sym_gcal.json) for a and b; head_ablation_null20.json for c (bar = mean of 20 random sets, whisker = range)."""
     ms = list(MODELS) + [G_MODEL]
     J = {n: json.loads((REPO / "out/features" / d / "gcd/circuit_sym_gcal.json").read_text()) for n, d, _ in ms}
     fig, axs = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.3), gridspec_kw=dict(width_ratios=[1.25, 1, 1.1]))
@@ -125,7 +125,7 @@ def mechanisms():
     groups = (("top", 4), ("rand", 4), ("top", 12), ("rand", 12))
     x = np.arange(len(groups))
     for i, (n, d, col) in enumerate(MODELS):
-        ko = json.loads((REPO / "out/features" / d / "gcd/head_ablation.json").read_text())["knockout"]
+        ko = json.loads((REPO / "out/features" / d / "gcd/head_ablation_null20.json").read_text())["knockout"]
         base = np.mean([q["far_dir"] for q in ko["none"]])
         pct = lambda c: 100 * np.mean([q["far_dir"] for q in ko[c]]) / base  # noqa: E731
         for xi, (kind, k) in zip(x + (i - .5) * 0.38, groups):
@@ -133,10 +133,12 @@ def mechanisms():
                 v = pct(f"top{k}_far")
                 ax.bar(xi, v, 0.38, color=col)
             else:
-                vs = [pct(f"rand{k}_far_{j}") for j in range(3)]
+                vs = [pct(f"rand{k}_far_{j}") for j in range(20)]
                 v = np.mean(vs)
                 ax.bar(xi, v, 0.38, color="white", ec=col, lw=1.2, hatch="////")
-            ax.text(xi, v + 3, f"{v:.0f}", ha="center", fontsize=5.5, color=TEXT)
+                ax.errorbar(xi, v, yerr=[[v - min(vs)], [max(vs) - v]], color=TEXT2, lw=0.6, capsize=1.5)
+                print(n, f"rand{k}", round(min(vs)), round(v), round(max(vs)))
+            ax.text(xi, (v if kind == "top" else max(vs)) + 3, f"{v:.0f}", ha="center", fontsize=5.5, color=TEXT)
     ax.axhline(100, color=TEXT2, lw=0.8, ls=(0, (1, 2)))
     ax.set_xticks(x, ["top\n4", "rand.\n4", "top\n12", "rand.\n12"], fontsize=7)
     ax.set_ylim(0, 125)

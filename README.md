@@ -1,7 +1,8 @@
 # Two Ways to Remember a Hidden Object
 
 Code for **"Two Ways to Remember a Hidden Object: Relay and Lookup in the Encoders of V-JEPA 2 and V-JEPA 2.1"**
-(Hans Matthew E. Del Mundo, working paper, 2026).
+(Hans Matthew E. Del Mundo, working paper, 2026) —
+[PDF](https://delmundo.dev/papers/two-ways-to-remember-a-hidden-object.pdf).
 
 We render matched clips in which a ball rolls behind an occluder and clips without the ball, which are
 pixel-identical once the ball is hidden. Reading each encoder on past frames only, any difference between the two
@@ -65,9 +66,11 @@ IntPhys 2 is CC BY-NC 4.0 and is not redistributed here.
 
 ```bibtex
 @misc{delmundo2026relaylookup,
-  title  = {Two Ways to Remember a Hidden Object: Relay and Lookup in the Encoders of {V-JEPA} 2 and {V-JEPA} 2.1},
-  author = {Del Mundo, Hans Matthew E.},
-  year   = {2026},
-  note   = {Working paper}
+  title        = {Two Ways to Remember a Hidden Object: Relay and Lookup in the Encoders of {V-JEPA} 2 and {V-JEPA} 2.1},
+  author       = {{Del Mundo}, Hans Matthew E.},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Working paper, \url{https://delmundo.dev/papers/two-ways-to-remember-a-hidden-object.pdf}},
+  note         = {Code: \url{https://github.com/hdmGOAT/vjepa-relay-lookup}}
 }
 ```

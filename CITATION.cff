@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "vjepa-relay-lookup"
+authors:
+  - family-names: "Del Mundo"
+    given-names: "Hans Matthew E."
+    affiliation: "University of Science and Technology of Southern Philippines"
+repository-code: "https://github.com/hdmGOAT/vjepa-relay-lookup"
+license: MIT
+preferred-citation:
+  type: report
+  title: "Two Ways to Remember a Hidden Object: Relay and Lookup in the Encoders of V-JEPA 2 and V-JEPA 2.1"
+  authors:
+    - family-names: "Del Mundo"
+      given-names: "Hans Matthew E."
+      affiliation: "University of Science and Technology of Southern Philippines"
+  year: 2026
+  month: 12
+  notes: "Working paper"
+  url: "https://delmundo.dev/papers/two-ways-to-remember-a-hidden-object.pdf"
